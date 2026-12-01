@@ -66,6 +66,7 @@ fi
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
+alias k="kubectl" 
 
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
@@ -111,6 +112,9 @@ export PATH="$PATH:/home/$USER/go/bin"
 export PATH="$PATH:/home/$USER/.cargo/bin"
 export PATH="$PATH:/home/$USER/zig/"
 export PATH="$PATH:/home/$USER/.local/bin"
+export PATH="$PNPM_HOME:$PATH"
+export PATH="$PATH:$HOME/.istioctl/bin"
+
 export XDG_CONFIG_HOME=/home/$USER
 
 eval "$(direnv hook bash)"
@@ -120,10 +124,57 @@ PS1+="$(hostname)\[\033[00m\]:"
 PS1+="\[\033[01;34m\]\w"
 PS1+="\[\033[0;32m\]\$(parse_git_branch)\[\033[00m\]\$ "
 
+dockerkill() { 
+     docker ps -aq | xargs docker rm -f
+}
+
 coverage() {
-    t="/tmp/go-cover.$$tmp"
-    go test ./... -coverprofile=$t && go tool cover -html=$t && unlink $t
+    port=65500
+    cover_dir=$(mktemp -d /tmp/go-cover.XXXXXX)
+    trap 'rm -rf "$cover_dir"' EXIT
+
+    go test -coverpkg ./... ./... -coverprofile="$cover_dir/cover.out" || return 1
+    go tool cover -html="$cover_dir/cover.out" -o "$cover_dir/index.html"
+
+    echo "Serving coverage report at http://localhost:$port"
+    (cd "$cover_dir" && python3 -m http.server $port)
 }
 
 git config --global core.editor "vim"
 
+source <(kubectl completion bash)
+
+source ~/.secrets
+
+worktree(){ 
+  local current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+  # Check if we're in a git repository
+  if [ $? -ne 0 ]; then
+      echo "Error: Not in a git repository"
+      return 1
+  fi
+
+  local dir_name=$(echo "$current_branch" | cut -d'/' -f2- | tr '/' '_' | cut -d '-' -f1-2)
+
+  if [ -d "$dir_name" ]; then
+      cd "$dir_name"
+      return 0
+  fi
+
+  git checkout master 
+
+  # Create worktree
+  echo "Creating worktree for branch '$current_branch' in directory '~/$dir_name'"
+  git worktree add ~/"$dir_name" "$current_branch"
+
+  # Change into the new worktree directory
+  if [ $? -eq 0 ]; then
+      cd ~/"$dir_name"
+  else
+      echo "Error: Failed to create worktree"
+      return 1
+  fi
+}
+. "$HOME/.cargo/env"
+export PATH=$PATH:/home/user/.temporalio/bin
