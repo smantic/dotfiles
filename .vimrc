@@ -13,8 +13,8 @@ filetype plugin indent on
 colo 1
 
 " download vim-plug if missing
-if empty(glob("~/.vim/autoload/plug.vim"))
-  silent! execute '!curl --create-dirs -fsSLo ~/.vim/autoload/plug.vim https://raw.github.com/junegunn/vim-plug/master/plug.vim'
+if empty(glob("${XDG_CONFIG_HOME:-$HOME/.local/share}"))
+  silent! execute '!curl --create-dirs -fsSLo ${XDG_CONFIG_HOME:-$HOME/.local/share} https://raw.github.com/junegunn/vim-plug/master/plug.vim'
   autocmd VimEnter * silent! PlugInstall
 endif
 
@@ -23,9 +23,6 @@ call plug#begin()
         Plug 'christoomey/vim-conflicted'
         Plug 'tpope/vim-sensible'
 		Plug 'https://github.com/scrooloose/nerdtree'
-		"Plug 'fatih/vim-go', { 'do': ':GoUpdateBinaries' }	
-        Plug 'ray-x/go.nvim'
-        Plug 'ray-x/guihua.lua'
 		Plug 'statico/vim-javascript-sql'
         Plug 'AndrewRadev/splitjoin.vim'
         "Plug 'SirVer/ultisnips'
@@ -38,13 +35,13 @@ call plug#begin()
         Plug 'nvim-lua/plenary.nvim'
         Plug 'nvim-telescope/telescope.nvim', {'tag': 'v0.1.9'}
         Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
+        Plug 'neovim/nvim-lspconfig'
         Plug 'slugbyte/lackluster.nvim'
         Plug 'hashivim/vim-terraform'
         Plug 'tpope/vim-fugitive'
         Plug 'tpope/vim-rhubarb'
-        Plug 'nvim-lua/plenary.nvim'
-" After installing, add this to your init.vim:
-        
+        Plug 'ray-x/go.nvim'
+        Plug 'ray-x/guihua.lua'
 call plug#end()
 
 inoremap <CR> <CR>
@@ -54,7 +51,6 @@ autocmd BufNewFile,BufRead *.tsx,*.jsx set filetype=typescriptreact
 autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 autocmd FileType markdown setlocal spell
 autocmd FileType elixir setlocal omnifunc=lsp#complete
-
 
 "let g:go_play_browser_command = 'firefox %URL% &'
 "let g:go_jump_to_error = 0
@@ -78,22 +74,20 @@ autocmd FileType elixir setlocal omnifunc=lsp#complete
 "autocmd FileType go nmap <leader>r <Plug>(go-run)
 "autocmd FileType go nmap <leader>t <Plug>(go-test)
 "autocmd FileType go nmap <leader>l <Plug>:GoMetaLinter
-"autocmd FileType go nmap <leader>f <Plug>:GoFmt 
+"autocmd FileType go nmap <leader>f <Plug>:GoFmt
 
 map <leader>n :bnext<CR>
 map <leader>p :bprevious<CR>
 map <leader>d :bdelete<CR>
 
 "  :AV open test file in vsp 
-" autocmd Filetype go command! -bang AV call go#alternate#Switch(<bang>0, 'vsplit')
+"autocmd Filetype go command! -bang AV call go#alternate#Switch(<bang>0, 'vsplit')
 " :AS open test file in sp
 "autocmd Filetype go command! -bang AS call go#alternate#Switch(<bang>0, 'split')
 
 lua << EOF
-    require('nvim-treesitter').setup({
-        ensure_installed = {"go", "markdown", "vimdoc", "vim", "lua", "javascript", "typescript", "html", "css"},
-        highlight = { enable = true },
-    })
+    -- Install parsers (async, runs on startup)
+    require('nvim-treesitter').install { 'go', 'markdown', 'vimdoc', 'vim', 'lua', 'javascript', 'typescript', 'html', 'css' }
 
     -- Configure Telescope to exclude _test.go files in live_grep
     require('telescope').setup({
@@ -116,48 +110,56 @@ lua << EOF
       })
     end, { noremap = true, silent = true })
 
-    local lsp = require('lspconfig')
+    -- Enable treesitter highlighting for these filetypes
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = { 'go', 'markdown', 'vim', 'lua', 'javascript', 'typescript', 'html', 'css' },
+      callback = function() vim.treesitter.start() end,
+    })
 
-    local on_attach = function(client, bufnr)
-       -- Set keymaps
-       local opts = { noremap = true, silent = true, buffer = bufnr }
-       vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-       vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-       vim.keymap.set('n', '<leader>rf', function()
-         vim.lsp.buf.references(nil, {
-           on_list = function(options)
-             vim.fn.setloclist(0, {}, ' ', options)
-             vim.cmd('lopen')
-           end
-         })
-       end, opts)
-       vim.keymap.set('n', '<leader>i', vim.lsp.buf.implementation, opts)
-       vim.keymap.set('n', '<leader>dc', vim.lsp.buf.declaration, opts)
-    end
+    -- LSP keymaps on attach
+    vim.api.nvim_create_autocmd('LspAttach', {
+      callback = function(args)
+        local opts = { noremap = true, silent = true, buffer = args.buf }
+        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+        vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+        vim.keymap.set('n', '<leader>rf', function()
+          vim.lsp.buf.references(nil, {
+            on_list = function(options)
+              vim.fn.setloclist(0, {}, ' ', options)
+              vim.cmd('lopen')
+            end
+          })
+        end, opts)
+        vim.keymap.set('n', '<leader>i', vim.lsp.buf.implementation, opts)
+        vim.keymap.set('n', '<leader>dc', vim.lsp.buf.declaration, opts)
+      end,
+    })
 
-     lsp.gopls.setup({
-       on_attach = on_attach, 
-       settings = {
-         gopls = {
-           gofumpt = true,
-           completeUnimported = true,
-           staticcheck = true,
-           analyses = {
-             unusedparams = true,
-           },
-         },
-       },
-     })
+    -- Configure gopls using native vim.lsp.config (Neovim 0.11+)
+    vim.lsp.config.gopls = {
+      cmd = { 'gopls' },
+      filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
+      root_markers = { 'go.work', 'go.mod', '.git' },
+      settings = {
+        gopls = {
+          gofumpt = true,
+          completeUnimported = true,
+          staticcheck = true,
+          analyses = {
+            unusedparams = true,
+          },
+        },
+      },
+    }
+    vim.lsp.enable('gopls')
 
     require('go').setup({
-      lsp_codelens = true, 
+      lsp_codelens = true,
       gocoverage_sign = "+",
       build_tags = "selectTest,isolatedTest"
     })
 
-
-    lsp.terraformls.setup{}
-    lsp.tflint.setup{}
+    vim.lsp.enable({ 'terraformls', 'tflint' })
 
      -- Location list navigation (global)
      vim.keymap.set('n', '<C-n>', ':lnext<CR>', { noremap = true, silent = true })

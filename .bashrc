@@ -116,6 +116,7 @@ export PATH="$PNPM_HOME:$PATH"
 export PATH="$PATH:$HOME/.istioctl/bin"
 
 export XDG_CONFIG_HOME=/home/$USER
+export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
 
 eval "$(direnv hook bash)"
 
