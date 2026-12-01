@@ -106,13 +106,12 @@ if [ -f ~/.git-completion.bash ]; then
   . ~/.git-completion.bash
 fi
 
-export PATH="$PATH:/usr/local/go/bin:"
+export PATH="$PATH:/usr/local/go/bin"
 export PATH="$PATH:/home/$USER/bin"
 export PATH="$PATH:/home/$USER/go/bin"
 export PATH="$PATH:/home/$USER/.cargo/bin"
 export PATH="$PATH:/home/$USER/zig/"
 export PATH="$PATH:/home/$USER/.local/bin"
-export PATH="$PNPM_HOME:$PATH"
 export PATH="$PATH:$HOME/.istioctl/bin"
 
 export XDG_CONFIG_HOME=/home/$USER
