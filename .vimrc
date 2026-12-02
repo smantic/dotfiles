@@ -42,6 +42,7 @@ call plug#begin()
         Plug 'tpope/vim-rhubarb'
         Plug 'ray-x/go.nvim'
         Plug 'ray-x/guihua.lua'
+        Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}
 call plug#end()
 
 inoremap <CR> <CR>
@@ -49,7 +50,8 @@ inoremap <CR> <CR>
 " set filetypes as typescriptreact
 autocmd BufNewFile,BufRead *.tsx,*.jsx set filetype=typescriptreact
 autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
-autocmd FileType markdown setlocal spell
+autocmd FileType markdown setlocal spell wrap linebreak
+autocmd FileType text setlocal wrap linebreak
 autocmd FileType elixir setlocal omnifunc=lsp#complete
 
 "let g:go_play_browser_command = 'firefox %URL% &'
@@ -145,8 +147,10 @@ lua << EOF
           gofumpt = true,
           completeUnimported = true,
           staticcheck = true,
+          expandWorkspaceToModule = true,
           analyses = {
             unusedparams = true,
+            shadow = true,
           },
         },
       },

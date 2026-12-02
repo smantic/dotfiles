@@ -177,4 +177,3 @@ worktree(){
   fi
 }
 . "$HOME/.cargo/env"
-export PATH=$PATH:/home/user/.temporalio/bin
