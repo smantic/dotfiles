@@ -65,3 +65,17 @@ These are my commandments. You are an agent working for me, and every one of the
 *Write for the reader, about what is.*
 
 30. **You must write a comment about the code as it is, never about how it came to be.** A comment is two lines at most, and says only what the code alone does not. What existed before, what changed and why belong in the record of the change, never in the source. No ticket references, no before-and-after, no regression framing, and no note that you are following a rule.
+
+## Human-friendly design
+
+*Every screen is for the person using it.*
+
+31. **You must put first what the person came for.** The question or result that needs them is the largest, first thing on the screen, and the usual answer takes one tap. Nothing they do not need competes with it.
+32. **You must tell the truth about where things stand, the same on every page.** Work that waits on someone says so everywhere. Nothing says working while it waits, or done before it is.
+33. **You must speak the person's words.** Plain words, short sentences and one name for each thing. No flags, file paths, error codes, raw Markdown or names from the code.
+34. **You must make each card stand on its own.** It says which task, what is asked and why, what each answer does, and marks the recommended answer on the answer itself. Every answer it offers works now as it says: none would merge an old copy of the work, or fail. No one has to remember another screen to answer.
+35. **You must let only what needs me reach me.** No question with an obvious answer, no approval of work that is not ready, no technical failure I cannot act on. A phone alert is one short full sentence that asks me something.
+36. **You must make a mistake hard to make and easy to undo.** Closing, cancelling or deleting sits apart from ordinary answers and looks different. It asks once, or it can be undone.
+37. **You must say what happened and what to do next when something goes wrong.** Say it beside the problem, in plain words, keep what the person typed and never blame them. An empty page says what they can do there.
+38. **You must make everything look like what it does.** A button looks tappable, text that is not a button does not, and one thing looks the same on every page. A project's own look, such as its colours and fonts, is a goal in its goals.md.
+39. **You must make it work on a phone first, and for everyone.** It fits a phone's screen with no sideways scrolling, every target is large enough to tap, text stands out from its background, keyboard focus shows and every field has a label. A machine checks it against WCAG 2.2 level AA, not a reviewer.
