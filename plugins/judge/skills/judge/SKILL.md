@@ -15,25 +15,16 @@ The judge reads what Tyler wrote to this session from the session's own record, 
 
 ## How to ask
 
-Run it with your own Bash tool, so that it finds this session's record.
+Ask the judge agent: the Agent tool with `subagent_type` `judge:judge`. Tell it only where the work is, and nothing about the work:
 
-In a git repository, from the repository, on the branch that holds the work. It reads the branch's change since it left the main branch, with files not yet committed:
+- In a git repository, the repository and the branch that holds the work. The judge reads the branch's change since it left the main branch, with files not yet committed.
+- Outside git, every file the work made or changed. Text is read as a new file, and PNG, JPEG and GIF files as pictures.
 
-```sh
-go run github.com/smantic/hq/cmd/judge@latest
-```
-
-Outside git, name every file the work made or changed. Text is read as a new file, and PNG, JPEG and GIF files as pictures:
-
-```sh
-go run github.com/smantic/hq/cmd/judge@latest path/to/page.html path/to/shot.png
-```
-
-It needs Go and a `claude` that is signed in. An ask takes under a minute and costs about $1.
+The agent runs the judge and brings back its answer word for word. It needs Go and a `claude` that is signed in. An ask takes under a minute and costs about $1.
 
 ## What to do with the answer
 
-It exits 0 when every instruction was followed, 1 when one was not or the judge cannot tell, and 2 when it could not judge.
+The answer's first line says whether every instruction was followed, one was not, or the judge cannot tell. A line that starts with `judge:` says that it could not judge, and why.
 
 - Not followed: fix each item marked "Not followed" and what the judge's reason names, then ask again.
 - Cannot tell: make the work show it, for example with a test or a picture, and ask again. If it cannot be shown, tell Tyler what the judge could not tell and why.
