@@ -15,12 +15,12 @@ The judge reads what Tyler wrote to this session from the session's own record, 
 
 ## How to ask
 
-Ask the judge agent: the Agent tool with `subagent_type` `judge:judge`. Tell it only where the work is, and nothing about the work:
+Ask the judge agent: the Agent tool with `subagent_type` `judge:judge`. In its prompt give only where the work is, one path to a line, and nothing about the work:
 
-- In a git repository, the repository and the branch that holds the work. The judge reads the branch's change since it left the main branch, with files not yet committed.
-- Outside git, every file the work made or changed. Text is read as a new file, and PNG, JPEG and GIF files as pictures.
+- In a git repository, the path of the repository's folder, with the branch that holds the work checked out. The judge reads the branch's change since it left the main branch, with files not yet committed.
+- Outside git, the path of every file the work made or changed, from the folder you started in. Text is read as a new file, and PNG, JPEG and GIF files as pictures.
 
-The agent runs the judge and brings back its answer word for word. It needs Go and a `claude` that is signed in. An ask takes under a minute and costs about $1.
+The judge's hook reads the rest itself before the agent starts, and needs Go. An ask takes a minute or two and costs about $1.
 
 ## What to do with the answer
 
@@ -30,7 +30,7 @@ The answer's first line says whether every instruction was followed, one was not
 - Cannot tell: make the work show it, for example with a test or a picture, and ask again. If it cannot be shown, tell Tyler what the judge could not tell and why.
 - "does something you did not ask for": take it out unless his words ask for it, then ask again.
 - "risky": say so to Tyler in one line, with the judge's reason.
-- Could not judge: fix the cause it prints, such as a missing fetch of `origin`, and ask again. If Go or `claude` is missing, tell Tyler the judge could not be asked and why.
+- Could not judge: fix the cause it gives, such as a prompt that is not only paths or a missing fetch of `origin`, and ask again. If Go is missing, tell Tyler the judge could not be asked and why.
 - If the third ask still finds an instruction not followed, stop and tell Tyler what is left and why, instead of asking a fourth time.
 
 The judge does not run the work. Build it and run its tests yourself as well.

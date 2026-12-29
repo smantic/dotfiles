@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "judge",
-      "source": "./plugins/judge"
+      "source": "./"
     }
   ]
 }
