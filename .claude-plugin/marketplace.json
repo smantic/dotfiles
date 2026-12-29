@@ -1,0 +1,14 @@
+{
+  "name": "dotfiles",
+  "description": "Tyler's skills for Claude Code.",
+  "owner": {
+    "name": "smantic"
+  },
+  "plugins": [
+    {
+      "name": "judge",
+      "source": "./plugins/judge",
+      "description": "Ask Tyler's judge whether his instructions were followed before saying work is done."
+    }
+  ]
+}
