@@ -1,0 +1,13 @@
+{
+  "name": "dotfiles",
+  "description": "Tyler's plugins for Claude Code.",
+  "owner": {
+    "name": "smantic"
+  },
+  "plugins": [
+    {
+      "name": "judge",
+      "source": "./plugins/judge"
+    }
+  ]
+}

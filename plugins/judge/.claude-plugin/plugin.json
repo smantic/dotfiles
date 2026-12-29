@@ -1,0 +1,7 @@
+{
+  "name": "judge",
+  "description": "Tyler's judge, an agent a session asks whether his instructions were followed before it says work is done.",
+  "author": {
+    "name": "smantic"
+  }
+}
