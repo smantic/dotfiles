@@ -18,5 +18,6 @@ git clone https://github.com/neovim/nvim-lspconfig ~/nvim/pack/nvim/start/nvim-l
 curl -fsSL https://claude.ai/install.sh | bash
 mkdir -p ~/.claude
 ln -sr COMMANDMENTS.md ~/.claude/CLAUDE.md
+ln -sr DESIGN.md ~/.claude/DESIGN.md
 sudo apt install dconf-cli
 bash ./kasugano.sh 
