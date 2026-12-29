@@ -395,6 +395,7 @@ func TestJudgeKeepsNoHistoryOfWorkThatIsNotTheUsers(t *testing.T) {
 
 	sent := stop(t, record, call.Prompt, answered("Your instructions were followed.", followed), false)
 
+	assert.Contains(t, call.Prompt, `The line "The judge kept no history this time: the work is in a repository that is not yours"`)
 	assert.Empty(t, sent)
 	assert.Empty(t, kept(t))
 }
@@ -425,10 +426,13 @@ func TestJudgeKeepsHistoryOnlyWhenInstalledFromTheDotfiles(t *testing.T) {
 			assert.Empty(t, sent)
 			if test.kept {
 				assert.Contains(t, call.Prompt, "Too grey.")
+				assert.NotContains(t, call.Prompt, "kept no history")
 				assert.Len(t, kept(t), 3)
 				return
 			}
 			assert.NotContains(t, call.Prompt, "Too grey.")
+			assert.Contains(t, call.Prompt,
+				`The line "The judge kept no history this time: this judge was not installed from your dotfiles"`)
 			assert.Len(t, kept(t), 1)
 		})
 	}

@@ -276,13 +276,18 @@ func gather(ctx context.Context, heard hook, commandments string) (map[string]js
 	}
 	asked := ask{
 		ID: time.Now().UTC().Format("20060102T150405.000000000Z") + "-" + rand.Text()[:8], Session: heard.Session,
-		Turns: len(turns), Pictures: pictures, Yours: installed && mine(ctx, cmp.Or(repository, heard.Folder)),
+		Turns: len(turns), Pictures: pictures,
 	}
 	var cases []Case
-	if asked.Yours {
+	switch {
+	case !installed:
+		asked.Unkept = "this judge was not installed from your dotfiles"
+	case !mine(ctx, cmp.Or(repository, heard.Folder)):
+		asked.Unkept = "the work is in a repository that is not yours"
+	default:
 		cases, err = Recall(ctx, git)
 		if err != nil {
-			asked.Yours, asked.Unkept = false, strings.Join(strings.Fields(err.Error()), " ")
+			asked.Unkept = strings.Join(strings.Fields(err.Error()), " ")
 		}
 	}
 	// The work is the session's text. A marker it cannot guess keeps it from passing for the end of the diff.
@@ -316,7 +321,7 @@ func gather(ctx context.Context, heard hook, commandments string) (map[string]js
 const marker = "The judge's hook gathered what follows, for ask "
 
 // ask is what the hook gathered for one ask of the judge agent and what its answer needs: what to keep, under which id,
-// and whether the work is the user's own. Words and Rest are the prompt, with the checklist the agent writes between.
+// and why it keeps none. Words and Rest are the prompt, with the checklist the agent writes between.
 type ask struct {
 	ID       string    `json:"id"`
 	Session  string    `json:"session"`
@@ -324,7 +329,6 @@ type ask struct {
 	Words    string    `json:"words"`
 	Rest     string    `json:"rest"`
 	Pictures []Picture `json:"pictures"`
-	Yours    bool      `json:"yours"`
 	Unkept   string    `json:"unkept,omitempty"`
 	Earlier  *Case     `json:"earlier,omitempty"`
 	// The history names a case by its file, so its id is kept apart.
@@ -474,7 +478,7 @@ func keep(ctx context.Context, heard hook) error {
 			"answer again with that line first, and the rest as your prompt asks")
 	}
 	defer func() { _ = os.Remove(file) }()
-	if !asked.Yours {
+	if asked.Unkept != "" {
 		return nil
 	}
 	prompt := asked.Words
