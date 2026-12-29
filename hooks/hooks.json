@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "go -C \"${CLAUDE_PLUGIN_ROOT}\" run ./cmd/judge COMMANDMENTS.md"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "judge:judge",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "go -C \"${CLAUDE_PLUGIN_ROOT}\" run ./cmd/judge COMMANDMENTS.md"
+          }
+        ]
+      }
+    ]
+  }
+}
